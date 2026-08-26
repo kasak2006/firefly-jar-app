@@ -117,7 +117,7 @@ export default function AddMemoryModal({ onCancel, onSubmit }) {
             <div className="letter-paper">
               <textarea
                 className="letter-body"
-                maxLength={600}
+                maxLength={5000}
                 placeholder="Start writing your letter here…"
                 value={text}
                 onChange={(e) => setText(e.target.value)}

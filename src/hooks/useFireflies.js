@@ -41,10 +41,12 @@ export function useFireflies(user) {
         color,
         opened: false,
         notified: false,
-        pos_x: 22 + Math.random() * 56,
-        pos_y: 22 + Math.random() * 52,
-        drift_x: Math.random() * 40 - 20,
-        drift_y: Math.random() * 36 - 30,
+        // stay within the roomy central body so drift never pushes the
+        // firefly past the jar's clipped silhouette (see Firefly.jsx SAFE)
+        pos_x: 30 + Math.random() * 40, // 30–70%
+        pos_y: 40 + Math.random() * 42, // 40–82%
+        drift_x: Math.random() * 28 - 14, // -14–+14px
+        drift_y: Math.random() * 26 - 16, // -16–+10px
         duration: 5 + Math.random() * 4,
         delay: Math.random() * 3,
         photos: photoUrls,

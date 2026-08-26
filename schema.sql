@@ -6,7 +6,7 @@
 create table if not exists public.fireflies (
   id           uuid primary key default gen_random_uuid(),
   user_id      uuid references auth.users(id) on delete cascade not null,
-  memory_text  text not null check (char_length(memory_text) <= 600),
+  memory_text  text not null check (char_length(memory_text) <= 5000),
   color        text not null default '#e7bd6c',
   memory_date  date not null,          -- the date it should light up (past = glows immediately)
   created_on   date not null default current_date,
@@ -24,6 +24,9 @@ create table if not exists public.fireflies (
 
 -- If the table already exists from an earlier version of this schema, run:
 -- alter table public.fireflies add column if not exists photos text[] not null default '{}';
+-- To raise the memory_text limit on an existing table, run:
+-- alter table public.fireflies drop constraint if exists fireflies_memory_text_check;
+-- alter table public.fireflies add constraint fireflies_memory_text_check check (char_length(memory_text) <= 5000);
 
 -- Row Level Security: everyone can only ever see/change their own jar
 alter table public.fireflies enable row level security;
