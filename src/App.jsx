@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabaseClient'
+import { clearDraft, loadDraft } from './letterDraft.js'
 import { useFireflies } from './hooks/useFireflies.js'
 import { useToast } from './ui/ToastProvider.jsx'
 import Button from './ui/Button.jsx'
@@ -24,7 +25,8 @@ export default function App() {
   const [recovering, setRecovering] = useState(false)
   const notify = useToast()
 
-  const { fireflies, loading, load, addFirefly, markOpened, clearJar } = useFireflies(user)
+  const userId = user?.id
+  const { fireflies, loading, load, addFirefly, markOpened, clearJar } = useFireflies(userId)
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -39,8 +41,8 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (user) load()
-  }, [user, load])
+    if (userId) load()
+  }, [userId, load])
 
   if (checkingSession) {
     return (
@@ -115,7 +117,7 @@ export default function App() {
         <Jar fireflies={fireflies} onSelect={handleSelect} />
 
         <Button variant="cta" onClick={() => setShowAdd(true)}>
-          catch a firefly
+          {loadDraft(userId) ? 'finish your letter' : 'catch a firefly'}
         </Button>
         <Button variant="subtle" onClick={handleClearJar}>
           clear the jar
@@ -124,10 +126,14 @@ export default function App() {
 
       {showAdd && (
         <AddMemoryModal
+          userId={userId}
           onCancel={() => setShowAdd(false)}
           onSubmit={async (payload) => {
             const result = await addFirefly(payload)
-            if (!result.error) setShowAdd(false)
+            if (!result.error) {
+              clearDraft(userId)
+              setShowAdd(false)
+            }
             return result
           }}
         />

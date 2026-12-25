@@ -3,6 +3,7 @@ import Modal from '../ui/Modal.jsx'
 import IconButton from '../ui/IconButton.jsx'
 import Field from '../ui/Field.jsx'
 import Button from '../ui/Button.jsx'
+import { clearDraft, loadDraft, saveDraft } from '../letterDraft.js'
 import './AddMemoryModal.css'
 
 const COLORS = [
@@ -40,12 +41,20 @@ function CameraIcon() {
   )
 }
 
-export default function AddMemoryModal({ onCancel, onSubmit }) {
+function initialLetter(userId) {
+  const draft = loadDraft(userId)
+  const mode = draft?.mode === 'past' ? 'past' : 'future'
+  let date = draft?.date || (mode === 'future' ? tomorrowISO() : todayISO())
+  // a future date may have come and gone since the draft was written
+  if (mode === 'future' && date < tomorrowISO()) date = tomorrowISO()
+  const color = COLORS.some((c) => c.hex === draft?.color) ? draft.color : COLORS[0].hex
+  return { text: draft?.text ?? '', mode, date, color }
+}
+
+export default function AddMemoryModal({ userId, onCancel, onSubmit }) {
   const [step, setStep] = useState('letter')
-  const [mode, setMode] = useState('future')
-  const [text, setText] = useState('')
-  const [date, setDate] = useState(tomorrowISO())
-  const [color, setColor] = useState(COLORS[0].hex)
+  const [letter, setLetter] = useState(() => initialLetter(userId))
+  const { text, mode, date, color } = letter
   const [photos, setPhotos] = useState([])
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
@@ -57,9 +66,22 @@ export default function AddMemoryModal({ onCancel, onSubmit }) {
     return () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.url))
   }, [])
 
+  // Saved here rather than in an effect, so remounting can't bring back a
+  // draft that was just sealed.
+  function updateLetter(changes) {
+    const next = { ...letter, ...changes }
+    setLetter(next)
+    saveDraft(userId, next)
+  }
+
   function switchMode(next) {
-    setMode(next)
-    setDate(next === 'future' ? tomorrowISO() : todayISO())
+    updateLetter({ mode: next, date: next === 'future' ? tomorrowISO() : todayISO() })
+  }
+
+  function handleDiscard() {
+    if (!confirm("Discard this letter? This can't be undone.")) return
+    clearDraft(userId)
+    onCancel()
   }
 
   function handlePickPhotos(e) {
@@ -120,7 +142,7 @@ export default function AddMemoryModal({ onCancel, onSubmit }) {
                 maxLength={5000}
                 placeholder="Start writing your letter here…"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => updateLetter({ text: e.target.value })}
               />
             </div>
 
@@ -157,6 +179,12 @@ export default function AddMemoryModal({ onCancel, onSubmit }) {
                   </div>
                 ))}
               </div>
+            )}
+
+            {text.trim() && (
+              <Button variant="subtle" onClick={handleDiscard}>
+                discard letter
+              </Button>
             )}
           </>
         )}
@@ -200,7 +228,7 @@ export default function AddMemoryModal({ onCancel, onSubmit }) {
                 value={date}
                 min={mode === 'future' ? tomorrowISO() : undefined}
                 max={mode === 'past' ? todayISO() : undefined}
-                onChange={(e) => setDate(e.target.value)}
+                onChange={(e) => updateLetter({ date: e.target.value })}
               />
             </Field>
 
@@ -214,7 +242,7 @@ export default function AddMemoryModal({ onCancel, onSubmit }) {
                     style={{ background: c.hex }}
                     aria-label={c.name}
                     aria-pressed={color === c.hex}
-                    onClick={() => setColor(c.hex)}
+                    onClick={() => updateLetter({ color: c.hex })}
                   />
                 ))}
               </div>

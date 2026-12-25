@@ -7,6 +7,10 @@ const FOCUSABLE = 'a[href], button:not([disabled]), textarea, input, select, [ta
 export default function Modal({ onClose, labelledBy, children }) {
   const contentRef = useRef(null)
   const previouslyFocused = useRef(null)
+  // Read through a ref so a parent re-render doesn't re-run the effect below,
+  // which would pull focus out of whatever the person is typing in.
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     previouslyFocused.current = document.activeElement
@@ -19,7 +23,7 @@ export default function Modal({ onClose, labelledBy, children }) {
 
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (e.key !== 'Tab') return
@@ -41,7 +45,7 @@ export default function Modal({ onClose, labelledBy, children }) {
       document.body.style.overflow = prevOverflow
       previouslyFocused.current?.focus?.()
     }
-  }, [onClose])
+  }, [])
 
   return (
     <motion.div

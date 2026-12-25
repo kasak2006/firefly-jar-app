@@ -5,12 +5,15 @@ function todayISO() {
   return new Date().toISOString().slice(0, 10)
 }
 
-export function useFireflies(user) {
+// Takes the user id, not the user object: Supabase hands out a new user object
+// every time the tab regains focus, and reloading on that would swap the page
+// for the loading screen and wipe a half-written letter.
+export function useFireflies(userId) {
   const [fireflies, setFireflies] = useState([])
   const [loading, setLoading] = useState(true)
 
   const load = useCallback(async () => {
-    if (!user) return
+    if (!userId) return
     setLoading(true)
     const { data, error } = await supabase
       .from('fireflies')
@@ -18,15 +21,15 @@ export function useFireflies(user) {
       .order('created_at', { ascending: true })
     setFireflies(error ? [] : data)
     setLoading(false)
-  }, [user])
+  }, [userId])
 
   const addFirefly = useCallback(
     async ({ text, date, color, photos = [] }) => {
-      if (!user) return { error: new Error('not signed in') }
+      if (!userId) return { error: new Error('not signed in') }
 
       const photoUrls = []
       for (const file of photos) {
-        const path = `${user.id}/${crypto.randomUUID()}-${file.name}`
+        const path = `${userId}/${crypto.randomUUID()}-${file.name}`
         const { error: uploadError } = await supabase.storage.from('firefly-photos').upload(path, file)
         if (uploadError) return { error: uploadError }
         const { data } = supabase.storage.from('firefly-photos').getPublicUrl(path)
@@ -34,7 +37,7 @@ export function useFireflies(user) {
       }
 
       const row = {
-        user_id: user.id,
+        user_id: userId,
         memory_text: text,
         memory_date: date,
         created_on: todayISO(),
@@ -55,7 +58,7 @@ export function useFireflies(user) {
       if (!error) await load()
       return { error }
     },
-    [user, load]
+    [userId, load]
   )
 
   const markOpened = useCallback(async (firefly) => {
@@ -67,11 +70,11 @@ export function useFireflies(user) {
   }, [])
 
   const clearJar = useCallback(async () => {
-    if (!user) return { error: new Error('not signed in') }
-    const { error } = await supabase.from('fireflies').delete().eq('user_id', user.id)
+    if (!userId) return { error: new Error('not signed in') }
+    const { error } = await supabase.from('fireflies').delete().eq('user_id', userId)
     if (!error) await load()
     return { error }
-  }, [user, load])
+  }, [userId, load])
 
   return { fireflies, loading, load, addFirefly, markOpened, clearJar }
 }
