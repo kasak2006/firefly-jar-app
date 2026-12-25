@@ -23,7 +23,8 @@ export default function ViewMemoryModal({ firefly, onClose }) {
         title={ready ? (firefly.opened ? 'a familiar glow' : 'a firefly lights up') : 'still dark'}
         subtitle={ready ? `written ${fmtDate(firefly.created_on)} · lit ${fmtDate(firefly.memory_date)}` : ''}
       >
-        <p className="memory-text">
+        {/* focusable so the arrow keys can scroll a long letter */}
+        <p className="memory-text" tabIndex={0}>
           {ready
             ? firefly.memory_text
             : `this one hasn't lit up yet. it's waiting for ${fmtDate(firefly.memory_date)}.`}

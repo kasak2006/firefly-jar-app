@@ -17,4 +17,10 @@
 .card h2{font-family:'Playfair Display', serif; font-style:italic; font-weight:700; font-size:1.9rem; margin:14px 0 2px; text-align:center; color:var(--ink);}
 .card .date-label{font-family:'Libre Baskerville', serif; font-style:italic; font-size:.8rem; color:var(--ink-soft); margin-bottom:16px; text-align:center;}
 .card p.memory-text{font-family:'Libre Baskerville', serif; font-size:1.05rem; line-height:1.65; margin:0 0 6px; white-space:pre-wrap; border-top:1px dashed rgba(90,60,25,.25); border-bottom:1px dashed rgba(90,60,25,.25); padding:16px 2px;}
+/* Long letters scroll here, not on .card, which would clip the seal on its top
+   edge. 380px leaves room for the card's title, photos and button. */
+.card p.memory-text{
+  max-height:clamp(90px, calc(100vh - 380px), 45vh); overflow-y:auto; overscroll-behavior:contain; overflow-wrap:anywhere;
+  padding-right:10px; scrollbar-width:thin; scrollbar-color:var(--kraft-dark) transparent;
+}
 .card-actions{display:flex; gap:10px; margin-top:20px; justify-content:center;}
