@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import Modal from '../ui/Modal.jsx'
 import PaperCard from '../ui/PaperCard.jsx'
 import Button from '../ui/Button.jsx'
+import PhotoViewer from './PhotoViewer.jsx'
 
 function fmtDate(iso) {
   const d = new Date(iso + 'T00:00:00')
@@ -12,6 +14,7 @@ function isReady(dateISO) {
 
 export default function ViewMemoryModal({ firefly, onClose }) {
   const ready = isReady(firefly.memory_date)
+  const [photoIndex, setPhotoIndex] = useState(null)
 
   return (
     <Modal onClose={onClose} labelledBy="viewMemoryTitle">
@@ -27,10 +30,16 @@ export default function ViewMemoryModal({ firefly, onClose }) {
         </p>
         {ready && firefly.photos?.length > 0 && (
           <div className="photo-thumbs">
-            {firefly.photos.map((url) => (
-              <div key={url} className="photo-thumb">
+            {firefly.photos.map((url, i) => (
+              <button
+                key={url}
+                type="button"
+                className="photo-thumb photo-thumb-open"
+                aria-label={`view photo ${i + 1} full size`}
+                onClick={() => setPhotoIndex(i)}
+              >
                 <div className="photo-thumb-img" style={{ backgroundImage: `url(${url})` }} />
-              </div>
+              </button>
             ))}
           </div>
         )}
@@ -40,6 +49,9 @@ export default function ViewMemoryModal({ firefly, onClose }) {
           </Button>
         </div>
       </PaperCard>
+      {photoIndex !== null && (
+        <PhotoViewer photos={firefly.photos} startIndex={photoIndex} onClose={() => setPhotoIndex(null)} />
+      )}
     </Modal>
   )
 }

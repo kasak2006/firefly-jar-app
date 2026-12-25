@@ -37,4 +37,6 @@ body::before{
 
 .photo-thumbs{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;}
 .photo-thumb{position:relative; width:64px; height:64px; border-radius:8px; overflow:hidden; box-shadow:0 2px 6px rgba(90,60,25,.2);}
+.photo-thumb-open{padding:0; border:none; background:none; cursor:zoom-in; transition:transform .15s ease;}
+.photo-thumb-open:hover{transform:translateY(-2px);}
 .photo-thumb-img{width:100%; height:100%; background-size:cover; background-position:center;}
